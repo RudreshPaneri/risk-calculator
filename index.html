@@ -28,9 +28,23 @@
         </div>
 
         <div class="input-group">
+          <label>Quick Select Index</label>
+          <div class="preset-buttons">
+            <button type="button" class="preset-btn active" data-lot="65">NIFTY (65)</button>
+            <button type="button" class="preset-btn" data-lot="20">SENSEX (20)</button>
+            <button type="button" class="preset-btn" data-lot="25">SENSEX Jan'27+ (25)</button>
+            <button type="button" class="preset-btn" data-lot="custom">Custom</button>
+          </div>
+        </div>
+
+        <div class="input-group">
           <label for="lotSize">Lot Size (Units per Lot)</label>
-          <input type="number" id="lotSize" value="75" min="1" step="1" />
-          <small>Example: NIFTY, BANKNIFTY, or stock F&O lot size</small>
+          <div class="stepper">
+            <button type="button" id="decLot" aria-label="Decrease lot size">−</button>
+            <input type="number" id="lotSize" value="65" min="1" step="1" />
+            <button type="button" id="incLot" aria-label="Increase lot size">+</button>
+          </div>
+          <small>Use − / + to adjust quickly (NIFTY: 65, SENSEX: 20/25)</small>
         </div>
 
         <div class="row">

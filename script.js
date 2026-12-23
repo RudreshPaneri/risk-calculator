@@ -7,6 +7,11 @@ const inputs = [
   'targetPrice'
 ];
 
+const lotSizeInput = document.getElementById('lotSize');
+const presetButtons = document.querySelectorAll('.preset-btn');
+
+let activeStep = 65; // Defaults to NIFTY (65)
+
 function formatINR(num) {
   return '₹' + Math.round(num).toLocaleString('en-IN');
 }
@@ -14,7 +19,7 @@ function formatINR(num) {
 function calculate() {
   const capital = parseFloat(document.getElementById('capital').value) || 0;
   const riskPercent = parseFloat(document.getElementById('riskPercent').value) || 0;
-  const lotSize = parseInt(document.getElementById('lotSize').value, 10) || 1;
+  const lotSize = parseInt(lotSizeInput.value, 10) || 1;
   const entryPrice = parseFloat(document.getElementById('entryPrice').value) || 0;
   const stopLoss = parseFloat(document.getElementById('stopLoss').value) || 0;
   const targetPrice = parseFloat(document.getElementById('targetPrice').value) || 0;
@@ -65,6 +70,67 @@ function calculate() {
     document.getElementById('riskReward').textContent = '-';
   }
 }
+
+function syncPresetHighlight() {
+  const current = parseInt(lotSizeInput.value, 10) || 0;
+  let matched = false;
+
+  presetButtons.forEach((btn) => {
+    const presetVal = parseInt(btn.dataset.lot, 10);
+    // Keep the preset highlighted if the value is a valid multiple of its lot size
+    if (!Number.isNaN(presetVal) && current > 0 && current % presetVal === 0 && btn.dataset.lot === String(activeStep)) {
+      btn.classList.add('active');
+      matched = true;
+    } else if (!Number.isNaN(presetVal) && current === presetVal && !matched) {
+      btn.classList.add('active');
+      activeStep = presetVal;
+      matched = true;
+    } else {
+      btn.classList.remove('active');
+    }
+  });
+
+  if (!matched) {
+    activeStep = 1;
+    document.querySelector('[data-lot="custom"]').classList.add('active');
+  }
+}
+
+presetButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    presetButtons.forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const val = btn.dataset.lot;
+    if (val !== 'custom') {
+      activeStep = parseInt(val, 10);
+      lotSizeInput.value = activeStep;
+      calculate();
+    } else {
+      activeStep = 1;
+      lotSizeInput.focus();
+      lotSizeInput.select();
+    }
+  });
+});
+
+document.getElementById('incLot').addEventListener('click', () => {
+  const current = parseInt(lotSizeInput.value, 10) || 0;
+  lotSizeInput.value = current + activeStep;
+  calculate();
+});
+
+document.getElementById('decLot').addEventListener('click', () => {
+  const current = parseInt(lotSizeInput.value, 10) || activeStep;
+  if (current - activeStep >= activeStep) {
+    lotSizeInput.value = current - activeStep;
+  } else {
+    lotSizeInput.value = activeStep;
+  }
+  calculate();
+});
+
+lotSizeInput.addEventListener('input', syncPresetHighlight);
 
 inputs.forEach((id) => {
   document.getElementById(id).addEventListener('input', calculate);
